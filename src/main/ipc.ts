@@ -66,10 +66,7 @@ import {
 } from './keys'
 import { checkHermesHealth } from './hermes/gatewayClient'
 import { checkHermesNativeHealth } from './hermes/nativeClient'
-import {
-  resolveHermesApproval,
-  resolveHermesClarification
-} from './hermes/nativeRunner'
+import { resolveHermesApproval, resolveHermesClarification } from './hermes/nativeRunner'
 import { ursaRequiredProviders } from './orchestrator/ursa'
 import { ursusRequiredProviders } from './orchestrator/ursus'
 import {
@@ -176,10 +173,7 @@ import {
   ingestPickedFiles,
   readAttachmentDataUrl
 } from './attachments/ingest'
-import {
-  readVerifiedStoredAttachment,
-  sanitizeAttachmentName
-} from './hermes/attachmentAccess'
+import { readVerifiedStoredAttachment, sanitizeAttachmentName } from './hermes/attachmentAccess'
 import { saveVerifiedBytes } from './hermes/attachmentSave'
 import { deleteConversationAttachments, openAttachment } from './hermes/nativeFiles'
 import {
@@ -431,11 +425,7 @@ export function registerIpc(): void {
   )
   ipcMain.handle(
     'bearcode:attachments:preview',
-    async (
-      _event,
-      conversationId: string,
-      attachmentId: string
-    ): Promise<PreviewPayload> => {
+    async (_event, conversationId: string, attachmentId: string): Promise<PreviewPayload> => {
       try {
         const verified = await readVerifiedStoredAttachment(
           app.getPath('userData'),
@@ -495,7 +485,7 @@ export function registerIpc(): void {
   ipcMain.handle('bearcode:diffs:preview', async (_e, fileId: string): Promise<PreviewPayload> => {
     const path = filePathFor(fileId)
     if (!path) return { kind: 'unsupported', note: 'File not found' }
-    let size = 0
+    let size: number
     try {
       size = statSync(path).size
     } catch {
@@ -642,10 +632,7 @@ export function registerIpc(): void {
     }
   })
 
-  const assertHermesConnectionUrl = (
-    mode: HermesConnectionMode,
-    value: string
-  ): void => {
+  const assertHermesConnectionUrl = (mode: HermesConnectionMode, value: string): void => {
     if (!value.trim()) throw new Error('Hermes connection URL is required')
     if (value !== value.trim()) throw new Error('Invalid Hermes connection URL')
     let parsed: URL
@@ -658,9 +645,7 @@ export function registerIpc(): void {
       throw new Error('Hermes connection URL must not include credentials')
     }
     const allowed =
-      mode === 'legacy'
-        ? new Set(['http:', 'https:'])
-        : new Set(['http:', 'https:', 'ws:', 'wss:'])
+      mode === 'legacy' ? new Set(['http:', 'https:']) : new Set(['http:', 'https:', 'ws:', 'wss:'])
     if (!allowed.has(parsed.protocol)) {
       throw new Error(
         mode === 'legacy'
@@ -708,8 +693,7 @@ export function registerIpc(): void {
     if (typeof key !== 'string') throw new Error('Hermes platform key must be a string')
     setHermesPlatformKey(key)
   })
-  const hermesIdPattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+  const hermesIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
   const assertHermesInteractionIds = (conversationId: unknown, requestId: unknown): void => {
     if (
       typeof conversationId !== 'string' ||
@@ -722,12 +706,7 @@ export function registerIpc(): void {
   }
   ipcMain.handle(
     'bearcode:hermes:resolve-approval',
-    (
-      _e,
-      conversationId: unknown,
-      requestId: unknown,
-      decision: unknown
-    ): void => {
+    (_e, conversationId: unknown, requestId: unknown, decision: unknown): void => {
       assertHermesInteractionIds(conversationId, requestId)
       if (
         decision !== 'once' &&
@@ -749,12 +728,7 @@ export function registerIpc(): void {
   )
   ipcMain.handle(
     'bearcode:hermes:resolve-clarification',
-    (
-      _e,
-      conversationId: unknown,
-      requestId: unknown,
-      response: unknown
-    ): void => {
+    (_e, conversationId: unknown, requestId: unknown, response: unknown): void => {
       assertHermesInteractionIds(conversationId, requestId)
       if (typeof response !== 'string') {
         throw new Error('Hermes clarification response must be a string')
@@ -1232,7 +1206,11 @@ export function registerIpc(): void {
   })
   ipcMain.handle('bearcode:terminal:resize', (_e, id: unknown, cols: unknown, rows: unknown) => {
     const sid = reqTerminalId(id)
-    terminalManager.resize(sid, reqTerminalDimension(cols, 'cols'), reqTerminalDimension(rows, 'rows'))
+    terminalManager.resize(
+      sid,
+      reqTerminalDimension(cols, 'cols'),
+      reqTerminalDimension(rows, 'rows')
+    )
   })
   ipcMain.handle('bearcode:terminal:close', (_e, id: unknown) => {
     terminalManager.close(reqTerminalId(id))
@@ -1570,7 +1548,9 @@ export function registerIpc(): void {
     // otherwise create a pointless "-imported-2" duplicate on every re-open).
     // 'unsupported' items and freshly-dismissed ones are still returned so the
     // review screen keeps showing them.
-    const importedPaths = new Set(known.filter((k) => k.status === 'imported').map((k) => k.sourcePath))
+    const importedPaths = new Set(
+      known.filter((k) => k.status === 'imported').map((k) => k.sourcePath)
+    )
     const remaining = detected.filter((d) => !importedPaths.has(d.sourcePath))
     // Attempt each translation now (final review Finding 6) so the review
     // modal can disable what cannot parse, preview what can, and surface the

@@ -97,7 +97,7 @@ export function isGitRepo(dir: string): boolean {
 export function discoverRepos(projectPath: string): string[] {
   const repos: string[] = []
   if (isGitRepo(projectPath)) repos.push(projectPath)
-  let entries: import('fs').Dirent[] = []
+  let entries: import('fs').Dirent[]
   try {
     entries = readdirSync(projectPath, { withFileTypes: true })
   } catch {

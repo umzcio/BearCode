@@ -50,7 +50,7 @@ export async function renderPreviewPayload(source: PreviewSource): Promise<Previ
   }
   if (classification.kind === 'json') {
     const text = source.bytes.toString('utf8')
-    let pretty = text
+    let pretty: string
     try {
       pretty = JSON.stringify(JSON.parse(text), null, 2)
     } catch {

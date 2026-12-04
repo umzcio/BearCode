@@ -166,7 +166,8 @@ export async function saveVerifiedBytes(
     if (cleanupFailures.length > 0) {
       throw new AggregateError(
         [error, ...cleanupFailures],
-        error instanceof Error ? error.message : 'Attachment save failed'
+        error instanceof Error ? error.message : 'Attachment save failed',
+        { cause: error }
       )
     }
     throw error

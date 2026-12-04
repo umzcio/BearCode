@@ -20,7 +20,7 @@ async function cleanPlaywrightError<T>(op: () => Promise<T>): Promise<T> {
       .split('\n')[0]
       .replace(/\[[0-9;]*m/g, '')
       .trim()
-    throw new Error(firstLine || raw)
+    throw new Error(firstLine || raw, { cause: e })
   }
 }
 
