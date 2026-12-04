@@ -143,6 +143,7 @@ import {
   shouldEmitBridgedText,
   shouldEmitBridgedThinking,
   reasoningFromKwargs,
+  chunkReasoningParts,
   supersedesSegment,
   visibleAnswer,
   shouldRetryEmptyFinal,
@@ -519,6 +520,41 @@ describe('reasoningFromKwargs (vLLM/LM Studio reasoning_content)', () => {
     expect(reasoningFromKwargs({})).toBe('')
     expect(reasoningFromKwargs({ reasoning_content: null })).toBe('')
     expect(reasoningFromKwargs({ reasoning_content: ['not', 'a', 'string'] })).toBe('')
+  })
+})
+
+describe('chunkReasoningParts (each reasoning token counted once)', () => {
+  // @langchain/core 1.5 derives a standard `reasoning` content block from
+  // additional_kwargs.reasoning_content for provider-tagged chunks (ollama,
+  // xai, deepseek, openrouter, bedrock). The same text then exists in BOTH
+  // places; counting both doubled every reasoning token in the thinking step
+  // ("TheThe user user is is ...", live 2026-12-03, local Qwen via Ollama).
+  it('counts an Ollama reasoning_content token once even though core derives a block from it', async () => {
+    const { AIMessageChunk } = await import('@langchain/core/messages')
+    const chunk = new AIMessageChunk({
+      content: '',
+      additional_kwargs: { reasoning_content: 'The' },
+      response_metadata: { model_provider: 'ollama' }
+    })
+    expect(chunkReasoningParts(chunk).join('')).toBe('The')
+  })
+
+  it('still reads reasoning_content when core derives no block (untagged vLLM/LM Studio chunk)', async () => {
+    const { AIMessageChunk } = await import('@langchain/core/messages')
+    const chunk = new AIMessageChunk({
+      content: '',
+      additional_kwargs: { reasoning_content: 'The' }
+    })
+    expect(chunkReasoningParts(chunk).join('')).toBe('The')
+  })
+
+  it('reads native reasoning blocks (Anthropic thinking) with no kwargs', async () => {
+    const { AIMessageChunk } = await import('@langchain/core/messages')
+    const chunk = new AIMessageChunk({
+      content: [{ type: 'thinking', thinking: 'Let me check.' }],
+      response_metadata: { model_provider: 'anthropic' }
+    })
+    expect(chunkReasoningParts(chunk).join('')).toBe('Let me check.')
   })
 })
 

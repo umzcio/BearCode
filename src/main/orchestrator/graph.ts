@@ -435,6 +435,28 @@ export function reasoningFromKwargs(kwargs: unknown): string {
   return ''
 }
 
+// The reasoning fragments one streamed chunk contributes, in emit order.
+// Reasoning can arrive two ways: content blocks (Anthropic/Gemini/xAI) or
+// additional_kwargs.reasoning_content (vLLM/LM Studio via plain ChatOpenAI
+// completions). Since @langchain/core 1.5, `contentBlocks` also DERIVES a
+// reasoning block from reasoning_content for provider-tagged chunks (ollama,
+// xai, deepseek, openrouter, bedrock), so the same text can sit in both
+// places: blocks win, and kwargs are only a fallback for chunks core leaves
+// untranslated. Counting both doubled every reasoning token.
+export function chunkReasoningParts(chunk: {
+  additional_kwargs?: unknown
+  contentBlocks?: { type: string; reasoning?: string; value?: unknown }[]
+}): string[] {
+  const parts: string[] = []
+  for (const block of chunk.contentBlocks ?? []) {
+    const reasoning = reasoningTextOf(block)
+    if (reasoning) parts.push(reasoning)
+  }
+  if (parts.length > 0) return parts
+  const kwargsReasoning = reasoningFromKwargs(chunk.additional_kwargs)
+  return kwargsReasoning ? [kwargsReasoning] : []
+}
+
 // `agent.getState()` is real at runtime (it delegates to the compiled
 // Pregel graph LangGraph Platform relies on) but is typed `never` on
 // ReactAgent/DeepAgent -- the JSDoc on langchain/dist/agents/ReactAgent.d.ts
@@ -1951,13 +1973,10 @@ async function drive(
         thinkingDeltaEvent(s.thinkId, s.think, Date.now() - s.thinkStartedAt, agentId)
       )
     }
-    const kwargsReasoning = reasoningFromKwargs(aiChunk.additional_kwargs)
-    if (kwargsReasoning) addReasoning(kwargsReasoning)
+    for (const part of chunkReasoningParts(aiChunk)) addReasoning(part)
     for (const block of aiChunk.contentBlocks ?? []) {
-      const reasoning = reasoningTextOf(block)
-      if (reasoning) {
-        addReasoning(reasoning)
-      } else if (block.type === 'text' && block.text) {
+      if (reasoningTextOf(block)) continue
+      if (block.type === 'text' && block.text) {
         if (s.thinkId && !s.thinkEndedAt) s.thinkEndedAt = Date.now()
         // Mark when the main agent's answer began, so the reasoning handler can
         // time "Thought for Ns" as the pre-answer gap. Main agent only (key ===
