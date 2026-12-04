@@ -1,8 +1,8 @@
 diff --git a/node_modules/@langchain/google-genai/dist/utils/common.cjs b/node_modules/@langchain/google-genai/dist/utils/common.cjs
-index ccc3c80..f8e6bb5 100644
+index d493e9e..30da916 100644
 --- a/node_modules/@langchain/google-genai/dist/utils/common.cjs
 +++ b/node_modules/@langchain/google-genai/dist/utils/common.cjs
-@@ -278,7 +278,7 @@ function mapGenerateContentResultToChatResult(response, extra) {
+@@ -279,7 +279,7 @@ function mapGenerateContentResultToChatResult(response, extra) {
  	const [candidate] = response.candidates;
  	const { content: candidateContent, ...generationInfo } = candidate;
  	if (!candidateContent) throw new require_errors.EmptyContentError({ finishReason: generationInfo.finishReason });
@@ -11,7 +11,7 @@ index ccc3c80..f8e6bb5 100644
  		if ("functionCall" in p && p.functionCall) acc.push({
  			...p,
  			id: "id" in p.functionCall && typeof p.functionCall.id === "string" ? p.functionCall.id : (0, _langchain_core_utils_uuid.v4)()
-@@ -363,7 +363,7 @@ function convertResponseContentToChatGenerationChunk(response, extra) {
+@@ -365,7 +365,7 @@ function convertResponseContentToChatGenerationChunk(response, extra) {
  	const [candidate] = response.candidates;
  	const { content: candidateContent, ...generationInfo } = candidate;
  	if (!candidateContent) return null;
@@ -21,10 +21,10 @@ index ccc3c80..f8e6bb5 100644
  			...p,
  			id: "id" in p.functionCall && typeof p.functionCall.id === "string" ? p.functionCall.id : (0, _langchain_core_utils_uuid.v4)()
 diff --git a/node_modules/@langchain/google-genai/dist/utils/common.js b/node_modules/@langchain/google-genai/dist/utils/common.js
-index d665bdf..17cc436 100644
+index f730352..3274ea2 100644
 --- a/node_modules/@langchain/google-genai/dist/utils/common.js
 +++ b/node_modules/@langchain/google-genai/dist/utils/common.js
-@@ -278,7 +278,7 @@ function mapGenerateContentResultToChatResult(response, extra) {
+@@ -279,7 +279,7 @@ function mapGenerateContentResultToChatResult(response, extra) {
  	const [candidate] = response.candidates;
  	const { content: candidateContent, ...generationInfo } = candidate;
  	if (!candidateContent) throw new EmptyContentError({ finishReason: generationInfo.finishReason });
@@ -33,7 +33,7 @@ index d665bdf..17cc436 100644
  		if ("functionCall" in p && p.functionCall) acc.push({
  			...p,
  			id: "id" in p.functionCall && typeof p.functionCall.id === "string" ? p.functionCall.id : v4()
-@@ -363,7 +363,7 @@ function convertResponseContentToChatGenerationChunk(response, extra) {
+@@ -365,7 +365,7 @@ function convertResponseContentToChatGenerationChunk(response, extra) {
  	const [candidate] = response.candidates;
  	const { content: candidateContent, ...generationInfo } = candidate;
  	if (!candidateContent) return null;

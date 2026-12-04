@@ -1,5 +1,5 @@
 diff --git a/node_modules/@langchain/openai/dist/converters/completions.cjs b/node_modules/@langchain/openai/dist/converters/completions.cjs
-index 312e42a..cdc01a0 100644
+index eeb8618..0cc83db 100644
 --- a/node_modules/@langchain/openai/dist/converters/completions.cjs
 +++ b/node_modules/@langchain/openai/dist/converters/completions.cjs
 @@ -157,7 +157,7 @@ const completionsApiContentBlockConverter = {
@@ -11,7 +11,7 @@ index 312e42a..cdc01a0 100644
  	switch (message.role) {
  		case "assistant": {
  			const toolCalls = [];
-@@ -260,7 +260,8 @@ const convertCompletionsDeltaToBaseMessageChunk = ({ delta, rawResponse, include
+@@ -261,7 +261,8 @@ const convertCompletionsDeltaToBaseMessageChunk = ({ delta, rawResponse, include
  	else if (delta.tool_calls) additional_kwargs = { tool_calls: delta.tool_calls };
  	else additional_kwargs = {};
  	if (includeRawResponse) additional_kwargs.__raw_response = rawResponse;
@@ -22,7 +22,7 @@ index 312e42a..cdc01a0 100644
  		...delta.audio,
  		index: rawResponse.choices[0].index
 diff --git a/node_modules/@langchain/openai/dist/converters/completions.js b/node_modules/@langchain/openai/dist/converters/completions.js
-index eee4d6c..14f2b81 100644
+index 9c3cf22..5f9e70b 100644
 --- a/node_modules/@langchain/openai/dist/converters/completions.js
 +++ b/node_modules/@langchain/openai/dist/converters/completions.js
 @@ -157,7 +157,7 @@ const completionsApiContentBlockConverter = {
@@ -34,7 +34,7 @@ index eee4d6c..14f2b81 100644
  	switch (message.role) {
  		case "assistant": {
  			const toolCalls = [];
-@@ -260,7 +260,8 @@ const convertCompletionsDeltaToBaseMessageChunk = ({ delta, rawResponse, include
+@@ -261,7 +261,8 @@ const convertCompletionsDeltaToBaseMessageChunk = ({ delta, rawResponse, include
  	else if (delta.tool_calls) additional_kwargs = { tool_calls: delta.tool_calls };
  	else additional_kwargs = {};
  	if (includeRawResponse) additional_kwargs.__raw_response = rawResponse;
@@ -45,10 +45,10 @@ index eee4d6c..14f2b81 100644
  		...delta.audio,
  		index: rawResponse.choices[0].index
 diff --git a/node_modules/@langchain/openai/dist/converters/responses.cjs b/node_modules/@langchain/openai/dist/converters/responses.cjs
-index 2d687c5..86e7c30 100644
+index 22c037c..025d4b0 100644
 --- a/node_modules/@langchain/openai/dist/converters/responses.cjs
 +++ b/node_modules/@langchain/openai/dist/converters/responses.cjs
-@@ -1164,6 +1164,28 @@ const convertMessagesToResponsesInput = ({ messages, zdrEnabled, model }) => {
+@@ -1182,6 +1182,28 @@ const convertMessagesToResponsesInput = ({ messages, zdrEnabled, model }) => {
  							});
  						}
  					}
@@ -78,10 +78,10 @@ index 2d687c5..86e7c30 100644
  				}
  				if (item.type === "text") return require_misc.applyPromptCacheBreakpoint(item, {
 diff --git a/node_modules/@langchain/openai/dist/converters/responses.js b/node_modules/@langchain/openai/dist/converters/responses.js
-index 9ab3858..352ae03 100644
+index 0af1a5a..fb93513 100644
 --- a/node_modules/@langchain/openai/dist/converters/responses.js
 +++ b/node_modules/@langchain/openai/dist/converters/responses.js
-@@ -1164,6 +1164,28 @@ const convertMessagesToResponsesInput = ({ messages, zdrEnabled, model }) => {
+@@ -1182,6 +1182,28 @@ const convertMessagesToResponsesInput = ({ messages, zdrEnabled, model }) => {
  							});
  						}
  					}
