@@ -2,13 +2,15 @@ appId: com.bearcode.app
 productName: BearCode
 directories:
   buildResources: build
+# Allow-list, not deny-list: package ONLY what the app loads at runtime.
+# electron-builder adds production node_modules on its own. The old
+# deny-list shipped everything else in the repo folder -- .worktrees/ (old
+# branch checkouts), gitignored planning/, docs/, design/, .claude/ -- inside
+# every released app.asar up to v2.0.2.
 files:
-  - '!**/.vscode/*'
-  - '!src/*'
-  - '!electron.vite.config.{js,ts,mjs,cjs}'
-  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
-  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
-  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - out/**
+  - resources/**
+  - package.json
 asarUnpack:
   - resources/**
   - node_modules/playwright/**
